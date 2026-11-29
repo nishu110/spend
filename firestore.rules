@@ -1,0 +1,82 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidNonNegativeNumber(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    function isValidPositiveNumber(val) {
+      return (val is int || val is float) && val > 0;
+    }
+
+    // Isolate all user financial documents under /users/{userId}
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      // User profile & settings document
+      match /meta/{docId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Transactions subcollection
+      match /transactions/{transactionId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0
+          && request.resource.data.title.size() <= 120
+          && isValidPositiveNumber(request.resource.data.amount)
+          && (request.resource.data.type == 'income' || request.resource.data.type == 'expense')
+          && request.resource.data.category is string
+          && request.resource.data.date is string;
+        allow delete: if isOwner(userId);
+      }
+
+      // Monthly budgets subcollection (keyed by YYYY-MM)
+      match /budgets/{monthKey} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.month is string
+          && isValidNonNegativeNumber(request.resource.data.warningThreshold);
+        allow delete: if isOwner(userId);
+      }
+
+      // Planned purchases subcollection
+      match /purchases/{purchaseId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && isValidPositiveNumber(request.resource.data.estimatedPrice)
+          && isValidNonNegativeNumber(request.resource.data.savedAmount);
+        allow delete: if isOwner(userId);
+      }
+
+      // Savings goals subcollection
+      match /goals/{goalId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && isValidPositiveNumber(request.resource.data.targetAmount)
+          && isValidNonNegativeNumber(request.resource.data.currentAmount);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

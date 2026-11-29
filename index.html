@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpendWise — Smart Budget &amp; Purchase Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="sw-app" class="app-shell">
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+      <!-- Desktop & Mobile Sidebar -->
+      <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-header">
+          <a href="#dashboard" class="brand" data-route="dashboard">
+            <span class="brand-logo" aria-hidden="true">₹</span>
+            <span class="brand-text">
+              <strong>SpendWise</strong>
+              <small>Smart Budget &amp; Planner</small>
+            </span>
+          </a>
+          <button
+            id="close-sidebar-btn"
+            class="icon-btn mobile-only"
+            type="button"
+            aria-label="Close navigation menu"
+          ></button>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebar-nav"></nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-ai-card">
+            <div class="sidebar-ai-title">
+              <span id="sidebar-ai-icon"></span>
+              <span>SpendWise AI</span>
+            </div>
+            <p>Ask plain-English questions about affordability, categories, and goals.</p>
+            <button id="open-ai-sidebar-btn" class="btn btn-primary btn-sm btn-full" type="button">
+              Ask SpendWise AI
+            </button>
+          </div>
+
+          <div class="sidebar-user-chip" id="sidebar-user-chip"></div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <div class="main-area">
+        <!-- Top Navigation Bar -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              id="open-sidebar-btn"
+              class="icon-btn mobile-only"
+              type="button"
+              aria-label="Open navigation menu"
+            ></button>
+            <div>
+              <h1 id="page-title" class="page-title">Dashboard</h1>
+              <p id="page-subtitle" class="page-subtitle"></p>
+            </div>
+          </div>
+
+          <div class="topbar-controls">
+            <!-- Global Search -->
+            <div class="search-box">
+              <span id="topbar-search-icon" class="search-icon"></span>
+              <input
+                id="global-search-input"
+                type="search"
+                placeholder="Search transactions or purchases..."
+                aria-label="Search transactions or purchases"
+              />
+            </div>
+
+            <!-- Month Selector -->
+            <div class="month-picker" title="Select active financial month">
+              <button id="prev-month-btn" class="month-nav-btn" type="button" aria-label="Previous month">‹</button>
+              <input id="month-selector" type="month" aria-label="Selected month" />
+              <button id="next-month-btn" class="month-nav-btn" type="button" aria-label="Next month">›</button>
+            </div>
+
+            <!-- Action Buttons -->
+            <button
+              id="topbar-ai-btn"
+              class="btn btn-outline btn-sm hide-xs"
+              type="button"
+              title="Open SpendWise AI Assistant"
+            ></button>
+
+            <button
+              id="theme-toggle-btn"
+              class="icon-btn"
+              type="button"
+              aria-label="Toggle light or dark theme"
+              title="Toggle light/dark theme"
+            ></button>
+
+            <!-- Notifications -->
+            <div class="popover-anchor">
+              <button
+                id="notifications-btn"
+                class="icon-btn"
+                type="button"
+                aria-label="Budget alerts and notifications"
+                aria-expanded="false"
+              ></button>
+              <span id="notif-badge" class="notif-badge hidden">0</span>
+              <div id="notifications-popover" class="popover-panel hidden" role="region" aria-label="Notifications"></div>
+            </div>
+
+            <!-- Profile Menu -->
+            <div class="popover-anchor">
+              <button
+                id="profile-menu-btn"
+                class="profile-pill"
+                type="button"
+                aria-expanded="false"
+              ></button>
+              <div id="profile-popover" class="popover-panel profile-popover hidden" role="menu"></div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Demo Mode Status Bar -->
+        <div id="demo-banner" class="demo-banner hidden"></div>
+
+        <!-- Main Routed Page Content -->
+        <main id="page-content" class="page-content" tabindex="-1"></main>
+
+        <!-- Mobile Quick Bottom Nav -->
+        <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Quick Mobile Navigation"></nav>
+      </div>
+    </div>
+
+    <!-- Reusable Modal -->
+    <div id="sw-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card" id="sw-modal-card">
+        <div class="modal-header">
+          <h2 id="sw-modal-title">Modal</h2>
+          <button id="sw-modal-close" class="icon-btn" type="button" aria-label="Close modal"></button>
+        </div>
+        <div id="sw-modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div id="sw-confirm-overlay" class="modal-overlay hidden" role="alertdialog" aria-modal="true">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h2 id="sw-confirm-title">Confirm Action</h2>
+        </div>
+        <div class="modal-body">
+          <p id="sw-confirm-message" class="text-muted"></p>
+          <div class="modal-actions">
+            <button id="sw-confirm-cancel" class="btn btn-outline" type="button">Cancel</button>
+            <button id="sw-confirm-ok" class="btn btn-danger" type="button">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SpendWise AI Slide-over Drawer -->
+    <aside id="sw-ai-drawer" class="ai-drawer hidden" aria-label="SpendWise AI Assistant">
+      <div class="ai-drawer-header">
+        <div class="ai-title-group">
+          <span class="ai-badge-icon" id="ai-drawer-logo"></span>
+          <div>
+            <h2>SpendWise AI</h2>
+            <small id="ai-mode-label">Deterministic Summary + Optional Gemini</small>
+          </div>
+        </div>
+        <button id="close-ai-drawer-btn" class="icon-btn" type="button" aria-label="Close AI drawer"></button>
+      </div>
+
+      <div class="ai-prompts">
+        <button class="chip-btn ai-quick-prompt" type="button" data-prompt="Explain my spending this month.">
+          Explain my spending
+        </button>
+        <button class="chip-btn ai-quick-prompt" type="button" data-prompt="Can I afford my top planned purchase?">
+          Can I afford this?
+        </button>
+        <button class="chip-btn ai-quick-prompt" type="button" data-prompt="Which category should I reduce to save ₹2,000?">
+          Where can I cut ₹2,000?
+        </button>
+      </div>
+
+      <div id="ai-messages" class="ai-messages"></div>
+
+      <form id="ai-form" class="ai-input-row">
+        <input
+          id="ai-question-input"
+          type="text"
+          maxlength="500"
+          placeholder="Ask about your budget, purchase, or savings..."
+          required
+        />
+        <button class="btn btn-primary" type="submit">Ask</button>
+      </form>
+    </aside>
+
+    <!-- Toast Notifications -->
+    <div id="sw-toasts" class="toast-container" aria-live="polite"></div>
+
+    <!-- Scripts (Classic ordered loading — works via server OR local file) -->
+    <script defer src="icons.js"></script>
+    <script defer src="calculations.js"></script>
+    <script defer src="data.js"></script>
+    <script defer src="charts.js"></script>
+    <script defer src="storage.js"></script>
+    <script defer src="firebase-sync.js"></script>
+    <script defer src="ai.js"></script>
+    <script defer src="app.js"></script>
+  </body>
+</html>
